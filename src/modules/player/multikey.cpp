@@ -164,7 +164,12 @@ bool MultiKeyModule::onKey(int keyCode, bool isDown) {
     if (!enabled || ModuleRegistry::get().keybindBlocked()) return false;
 
     action->held.insert(keyCode);
-    if (action->held.size() == 1 && !action->physicalDown && !action->injectedDown) {
+    if (!action->physicalDown) {
+        // Har nayi key press = naya click
+        if (action->injectedDown) {
+            inject(action->button, false);
+            action->injectedDown = false;
+        }
         action->injectedDown = inject(action->button, true);
     }
     return true;
