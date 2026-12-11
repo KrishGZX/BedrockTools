@@ -127,6 +127,7 @@ void registerAllModules() {
     registry.emplace<ColoredLightsModule>();
     registry.emplace<SwingModifierModule>();
     registry.emplace<KeystrokesModule>();
+    registry.emplace<MultiKeyModule>();
     registry.emplace<ThirdPersonNametagModule>();
     registry.emplace<TablistModule>();
     registry.emplace<ChunkBorderModule>();
