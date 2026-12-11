@@ -20,6 +20,10 @@ constexpr jint kButtonRelease = 12;
 constexpr jint kSourceMouse = 0x00002002;
 constexpr jint kToolTypeMouse = 3;
 
+// Mod menu me ye naam "keybind" wale integer entries ki tarah key-picker ban jate hain
+constexpr const char* kAttackKeyNames[3] = {"attackDestroyKeybind1", "attackDestroyKeybind2", "attackDestroyKeybind3"};
+constexpr const char* kUseKeyNames[3] = {"usePlaceKeybind1", "usePlaceKeybind2", "usePlaceKeybind3"};
+
 struct JniCache {
     bool ready = false;
     jclass manager{}, activityCls{}, windowCls{}, viewCls{}, clock{}, motion{}, props{}, coords{};
@@ -112,9 +116,8 @@ void setMultiKeyJavaVm(JavaVM* vm) {
 MultiKeyModule::MultiKeyModule()
     : Module("MultiKey", "Extra keys for attack/destroy and use/place.") {
     m_attack.button = 1;
-    m_attack.keys = {54}; // Z
     m_use.button = 2;
-    m_use.keys = {52};    // X
+    // Keys default me khali (0). Mod menu se set hoti hain.
 }
 
 void MultiKeyModule::onInit() {
@@ -137,6 +140,7 @@ bool MultiKeyModule::onMouseEvent(int button, bool isDown) {
 }
 
 bool MultiKeyModule::onKey(int keyCode, bool isDown) {
+    if (keyCode <= 0) return false;
     std::lock_guard<std::mutex> lock(m_mutex);
 
     Action* action = nullptr;
@@ -272,15 +276,15 @@ bool MultiKeyModule::inject(int button, bool down) {
 void MultiKeyModule::loadConfig(const nlohmann::json& j) {
     {
         std::lock_guard<std::mutex> lock(m_mutex);
-        auto readKeys = [&](const char* name, std::vector<int>& out) {
-            if (!j.contains(name) || !j[name].is_array()) return;
-            out.clear();
-            for (const auto& value : j[name]) {
-                if (value.is_number_integer()) out.push_back(value.get<int>());
+        auto readKeys = [&](const char* const (&names)[3], std::array<int, 3>& out) {
+            for (int i = 0; i < 3; ++i) {
+                if (j.contains(names[i]) && j[names[i]].is_number_integer()) {
+                    out[i] = std::max(0, j[names[i]].get<int>());
+                }
             }
         };
-        readKeys("attackKeys", m_attack.keys);
-        readKeys("useKeys", m_use.keys);
+        readKeys(kAttackKeyNames, m_attack.keys);
+        readKeys(kUseKeyNames, m_use.keys);
     }
     Module::loadConfig(j);
 }
@@ -288,6 +292,8 @@ void MultiKeyModule::loadConfig(const nlohmann::json& j) {
 void MultiKeyModule::saveConfig(nlohmann::json& j) {
     Module::saveConfig(j);
     std::lock_guard<std::mutex> lock(m_mutex);
-    j["attackKeys"] = m_attack.keys;
-    j["useKeys"] = m_use.keys;
+    for (int i = 0; i < 3; ++i) {
+        j[kAttackKeyNames[i]] = m_attack.keys[i];
+        j[kUseKeyNames[i]] = m_use.keys[i];
+    }
 }
