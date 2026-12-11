@@ -2,6 +2,7 @@
 
 #include "../Module.hpp"
 #include <jni.h>
+#include <array>
 #include <mutex>
 #include <set>
 #include <vector>
@@ -23,7 +24,7 @@ public:
 private:
     struct Action {
         int button = 0;               // 1 = left (attack/destroy), 2 = right (use/place)
-        std::vector<int> keys;        // Android keyCodes
+        std::array<int, 3> keys{};    // Android keyCodes (3 slots), 0 = unset
         std::set<int> held;           // abhi dabi hui extra keys
         bool physicalDown = false;    // asli mouse button dabaa hai
         bool injectedDown = false;    // hamne click inject karke dabaa rakha hai
