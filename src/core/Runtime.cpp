@@ -5,6 +5,7 @@
 #include "launcher/OverlayBridge.hpp"
 #include "modules/ModuleRegistry.hpp"
 #include "modules/misc/nodisconnect.hpp"
+#include "modules/player/multikey.hpp"
 #include "core/memory/Hooks.hpp"
 #include <bedrocktools/events/EventBus.hpp>
 #include <bedrocktools/memory/Signatures.hpp>
@@ -128,6 +129,7 @@ void Runtime::minecraftLoaded() {
 bool Runtime::load(pl::mod::ModContext& context) {
     mModId = context.id();
     launcher::initializeOverlayBridge(context.javaVm());
+    setMultiKeyJavaVm(context.javaVm());
     mResourceDirectory = context.resourceDir();
     bedrocktools::config::ConfigManager::get().setConfigPath((context.configDir() / "config.json").string());
     if (!launcherContext()) return true;
